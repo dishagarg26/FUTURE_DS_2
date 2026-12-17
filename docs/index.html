@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketing Campaigns Analytics Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">MC</div>
+        <div>
+          <h1>Marketing Campaigns Analytics Dashboard</h1>
+          <p class="subtitle">
+            Interactive customer demographics, product spend, channel mix &amp; campaign conversion insights (N = <span id="header-record-count">2,240</span>)
+          </p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="toggle-pill" title="Excludes 3 records with birth year < 1940 and 1 record with Income > $200,000">
+          <input type="checkbox" id="toggle-outliers" />
+          <span>Exclude Outliers (4)</span>
+        </label>
+        <button id="reset-filters" class="btn-secondary" type="button">Reset Filters</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filters-bar" aria-label="Dashboard Filters">
+      <div class="filter-group">
+        <label for="filter-country">Country</label>
+        <select id="filter-country">
+          <option value="ALL">All Countries</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-education">Education</label>
+        <select id="filter-education">
+          <option value="ALL">All Education Levels</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-marital">Marital Status</label>
+        <select id="filter-marital">
+          <option value="ALL">All Statuses</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-campaign">Campaign Response</label>
+        <select id="filter-campaign">
+          <option value="ALL">All Customers</option>
+          <option value="RESPONDED">Accepted Latest Campaign (Response = 1)</option>
+          <option value="ANY_CMP">Accepted Any Prior Campaign (Cmp1–5)</option>
+          <option value="NONE">No Campaigns Accepted</option>
+        </select>
+      </div>
+      <div class="filter-summary" id="filter-summary">
+        Showing all 2,240 records
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Key Performance Indicators">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Customers</span>
+        <strong class="kpi-value" id="kpi-customers">2,240</strong>
+        <span class="kpi-meta" id="kpi-customers-meta">Avg Age: 45.2 yrs</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Total Spend</span>
+        <strong class="kpi-value" id="kpi-spend">$1.36M</strong>
+        <span class="kpi-meta" id="kpi-spend-meta">Avg Spend: $605.80</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Total Purchases</span>
+        <strong class="kpi-value" id="kpi-purchases">33.3K</strong>
+        <span class="kpi-meta" id="kpi-purchases-meta">Avg: 14.9 / customer</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Latest Campaign Response</span>
+        <strong class="kpi-value" id="kpi-response">14.9%</strong>
+        <span class="kpi-meta" id="kpi-response-meta">334 accepted</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Complaint Rate</span>
+        <strong class="kpi-value" id="kpi-complain">0.94%</strong>
+        <span class="kpi-meta" id="kpi-complain-meta">21 customers complained</span>
+      </article>
+    </section>
+
+    <section class="charts-grid charts-grid-2">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Spend by Product Category</h2>
+            <p class="card-subtitle">Total monetary spend across all 6 product lines</p>
+          </div>
+          <span class="badge">Fixed Category Sum</span>
+        </div>
+        <div id="chart-product-spend" class="chart-host"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Campaign Acceptance Rates</h2>
+            <p class="card-subtitle">Share of customers accepting Campaigns 1–5 and Latest Response</p>
+          </div>
+          <span class="badge badge-accent">Campaign Funnel</span>
+        </div>
+        <div id="chart-campaigns" class="chart-host"></div>
+      </article>
+    </section>
+
+    <section class="charts-grid charts-grid-3">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Education by Total Spend</h2>
+            <p class="card-subtitle">Click a slice or legend item to filter</p>
+          </div>
+        </div>
+        <div id="chart-education" class="chart-host"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Marital Status Distribution</h2>
+            <p class="card-subtitle">Cleaned categories (Alone → Single; YOLO/Absurd → Other)</p>
+          </div>
+        </div>
+        <div id="chart-marital" class="chart-host"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Purchases by Channel</h2>
+            <p class="card-subtitle">Store, Web, Catalog, and Discount Deals</p>
+          </div>
+          <span class="badge badge-accent">Channel Mix</span>
+        </div>
+        <div id="chart-channels" class="chart-host"></div>
+      </article>
+    </section>
+
+    <section class="charts-grid charts-grid-2-wide">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Cohort Purchases by Enrollment Month</h2>
+            <p class="card-subtitle">Lifetime purchases grouped by customer signup date (<code>Dt_Customer</code>)</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Time aggregation mode">
+            <button type="button" class="seg-btn active" data-time-mode="yearMonth">2012–2014</button>
+            <button type="button" class="seg-btn" data-time-mode="calendarMonth">Jan–Dec</button>
+          </div>
+        </div>
+        <div id="chart-timeline" class="chart-host"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Complaint Impact on Avg Spend</h2>
+            <p class="card-subtitle">Average spend per customer by complaint flag</p>
+          </div>
+          <span class="badge">AVG Metric</span>
+        </div>
+        <div id="chart-complain" class="chart-host"></div>
+      </article>
+    </section>
+
+    <section class="charts-grid charts-grid-1">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Total Purchases by Country</h2>
+            <p class="card-subtitle">Click any country bar to filter dashboard</p>
+          </div>
+        </div>
+        <div id="chart-country" class="chart-host"></div>
+      </article>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-header table-header">
+        <div>
+          <h2>Customer Records</h2>
+          <p class="card-subtitle">Sorted by Total Spend (descending) by default; click headers to re-sort</p>
+        </div>
+        <div class="table-controls">
+          <input
+            type="search"
+            id="table-search"
+            placeholder="Search ID, Country, Education..."
+            aria-label="Search customer records"
+          />
+          <span class="table-count" id="table-count">1 – 10 of 2,240</span>
+          <div class="pager">
+            <button type="button" id="page-prev" class="btn-secondary">Prev</button>
+            <button type="button" id="page-next" class="btn-secondary">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="ID">ID</th>
+              <th data-sort="Age">Age (2014)</th>
+              <th data-sort="Education">Education</th>
+              <th data-sort="Marital_Status_Clean">Marital Status</th>
+              <th data-sort="Income">Income</th>
+              <th data-sort="Country">Country</th>
+              <th data-sort="Total_Spend" class="sort-desc">Total Spend</th>
+              <th data-sort="Total_Purchases">Purchases</th>
+              <th data-sort="Total_Campaigns_Accepted">Prior Cmp</th>
+              <th data-sort="Response">Latest</th>
+            </tr>
+          </thead>
+          <tbody id="customer-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Dataset: 2,240 Direct Marketing Records (2012–2014) · Reference Age Year: 2014</span>
+      <span>Built for reproducible analytics &amp; GitHub Pages deployment</span>
+    </div>
+  </footer>
+
+  <div id="chart-tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
